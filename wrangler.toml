@@ -1,0 +1,13 @@
+
+name = "madrese-online-server-test"
+main = "src/index.js"
+compatibility_date = "2026-12-12"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "madrese-online-db-test"
+database_id = "ef8ee3b0-74fa-44a4-9838-79680a4a0582"
+
+[vars]
+APP_ENV = "test"
+TOKEN_TTL_SECONDS = "604800"
