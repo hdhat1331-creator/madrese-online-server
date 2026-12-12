@@ -1,0 +1,4 @@
+# Copy to .dev.vars locally. Never commit real values.
+JWT_SECRET=replace-with-a-random-secret-at-least-32-characters
+ADMIN_SETUP_KEY=replace-with-a-separate-random-secret
+ALLOWED_ORIGINS=http://localhost:5173
