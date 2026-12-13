@@ -1,0 +1,21 @@
+Madrese Online — اتصال ماژول ادمین اصلی به Worker
+
+۱) فایل platform-admin.js را داخل پوشه src قرار بده.
+
+۲) در ابتدای src/index.js، کنار importهای احتمالی (اگر import دیگری نیست، ابتدای فایل) این خط را اضافه کن:
+import { handlePlatformAdmin } from "./platform-admin.js";
+
+۳) داخل تابع route(request, env)، بلافاصله بعد از محاسبه path و method و قبل از مسیرهای /api/auth/setup-admin و /api/auth/login، این دو خط را اضافه کن:
+const platformResult = await handlePlatformAdmin(request, env);
+if (platformResult) return platformResult;
+
+۴) migration شماره 0003 را فقط یک بار روی دیتابیس madrese-online-db-test اجرا کن.
+۵) در Cloudflare Worker secret جدیدی با نام PLATFORM_ADMIN_SETUP_KEY بساز. مقدار آن باید یک کلید تصادفی قوی و جدا از ADMIN_SETUP_KEY باشد.
+۶) پس از Deploy، یک بار POST /api/platform-auth/setup را با هدر x-setup-key برابر Secret و body دارای password اجرا کن. نام کاربری ادمین اصلی به صورت ثابت PlatformAdmin و نام نمایشی «ادمین اصلی برنامه» است. نام کاربری Manager فقط متعلق به مدیر مدرسه است و در این ماژول تغییر نمی‌کند. رمز در بدنه درخواست ارسال می‌شود و در دیتابیس فقط hash ذخیره می‌شود.
+
+نکته‌های مهم:
+- هیچ تغییری در نقش‌های users یا ورود فعلی دانش‌آموز با کد ملی داده نمی‌شود.
+- حذف دانش‌آموز soft-delete/بایگانی است تا قابل بازیابی بماند.
+- بازیابی دسترسی ورود، نشست‌های قبلی را باطل می‌کند و رمز اختیاری دانش‌آموز را پاک می‌کند تا ورود با کد ملی انجام شود.
+- این ماژول مسیرهای API ادمین اصلی را ایجاد می‌کند؛ برای نمایش پنل و کانال اطلاع‌رسانی در اپ اندروید، فرانت‌اند نیز باید جداگانه به این APIها متصل شود.
+- قبل از Deploy حتماً migration و فایل index.js را در محیط test بررسی کن؛ به production دست نزن.
